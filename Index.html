@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Financial Manager 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soil: #0f0a04; --earth: #1c1005; --earth2: #2a1a08; --amber: #c8820a;
+            --amber-light: #e8a020; --amber-pale: #fdf3dc; --blue: #1a6fd4; --blue-pale: #e8f4ff;
+            --green: #1a7a38; --green-light: #22a04a; --green-pale: #e8f5ed;
+            --red: #c42b1a; --red-pale: #fff0ee; --border: #d4c4a0; --border2: #e8d8b8;
+            --text: #1c1005; --text-mid: #5a4020; --light: #f7f2e8; --white: #fffdf7;
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--light);font-family:'Lato',sans-serif;color:var(--text);line-height:1.5;}
+
+        header{background:linear-gradient(160deg,var(--soil),var(--earth));padding:20px;border-bottom:3px solid var(--amber);color:white;}
+        .header-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        
+        .tabs{background:var(--earth2);border-bottom:2px solid var(--amber);position:sticky;top:0;z-index:100;overflow-x:auto;}
+        .tabs-inner{display:flex;max-width:1100px;margin:0 auto;}
+        .tab-btn{padding:15px 20px;background:none;border:none;color:#c4a870;font-weight:700;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;}
+        .tab-btn.active{color:var(--amber-light);border-bottom-color:var(--amber-light);}
+
+        .wrap{max-width:1100px;margin:20px auto;padding:0 20px 100px;}
+        .card{background:var(--white);border-radius:10px;padding:20px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+        .card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:15px;border-bottom:2px solid var(--light);padding-bottom:10px;}
+
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:15px;}
+        .field{display:flex;flex-direction:column;gap:5px;}
+        .field label{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-mid);}
+        input, select, textarea{padding:10px;border-radius:6px;border:1.5px solid var(--border);background:var(--light);font-family:inherit;}
+
+        .btn{padding:10px 20px;border-radius:6px;border:none;font-weight:700;cursor:pointer;transition:0.2s;}
+        .btn-green{background:var(--green);color:white;}
+        .btn-amber{background:var(--amber);color:white;}
+
+        table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}
+        th{background:var(--earth2);color:var(--amber-light);text-align:left;padding:10px;text-transform:uppercase;font-size:11px;}
+        td{padding:10px;border-bottom:1px solid var(--border2);}
+        
+        .alert{padding:15px;border-radius:8px;margin-bottom:15px;font-size:14px;border-left:5px solid;}
+        .alert-warn{background:var(--amber-pale);border-color:var(--amber);color:var(--text-mid);}
+        
+        .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px;}
+        .sum-box{padding:20px;border-radius:10px;text-align:center;}
+        .sum-box h4{font-size:11px;text-transform:uppercase;margin-bottom:5px;}
+        .sum-box div{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;}
+
+        @media print{ .tabs, form, .no-print {display:none;} }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div>
+            <div style="font-size:10px; color:var(--amber); letter-spacing:2px;">8808.TECH</div>
+            <h1 style="font-family:'Playfair Display';">Farm Financial Manager</h1>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-weight:bold; color:var(--amber-light);">Tax Year 2026</div>
+        </div>
+    </div>
+</header>
+
+<nav class="tabs">
+    <div class="tabs-inner">
+        <button class="tab-btn active" onclick="showTab('dash', this)">📊 Dashboard</button>
+        <button class="tab-btn" onclick="showTab('inc', this)">💵 Income</button>
+        <button class="tab-btn" onclick="showTab('exp', this)">💸 Expenses</button>
+        <button class="tab-btn" onclick="showTab('fsa', this)">🌾 FSA & Deadlines</button>
+        <button class="tab-btn" onclick="exportData()">💾 Export Data</button>
+    </div>
+</nav>
+
+<div class="wrap">
+    <div id="tab-dash">
+        <div class="summary-grid">
+            <div class="sum-box" style="background:var(--green-pale); color:var(--green);">
+                <h4>Gross Income</h4><div id="d-total-inc">$0.00</div>
+            </div>
+            <div class="sum-box" style="background:var(--red-pale); color:var(--red);">
+                <h4>Total Expenses</h4><div id="d-total-exp">$0.00</div>
+            </div>
+            <div class="sum-box" style="background:var(--blue-pale); color:var(--blue);">
+                <h4>Net Operating</h4><div id="d-net">$0.00</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">2026 Strategy Note</div>
+            <p>Data is saved automatically to this device. For tax year 2026, ensure all Cooperative Distributions (1099-PATR) and FSA Farmer Bridge Assistance payments are logged specifically under the Income tab.</p>
+        </div>
+    </div>
+
+    <div id="tab-inc" style="display:none;">
+        <div class="card">
+            <div class="card-title">Add Income (Schedule F Line 2-8)</div>
+            <form id="incForm">
+                <div class="form-grid">
+                    <div class="field"><label>Date</label><input type="date" id="i-date" required></div>
+                    <div class="field">
+                        <label>Category</label>
+                        <select id="i-cat">
+                            <option>Crop Sales (Line 2)</option>
+                            <option>Co-op Distributions (Line 3a)</option>
+                            <option>Agricultural Programs/FSA (Line 4a)</option>
+                            <option>CCC Loans (Line 5a)</option>
+                            <option>Crop Insurance Proceeds (Line 6a)</option>
+                            <option>Custom Hire Income (Line 7)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Payer/Source</label><input type="text" id="i-src" required></div>
+                    <div class="field"><label>Amount ($)</label><input type="number" id="i-amt" step="0.01" required></div>
+                </div>
+                <button type="submit" class="btn btn-green">Record Income</button>
+            </form>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Date</th><th>Category</th><th>Source</th><th>Amount</th><th></th></tr></thead>
+                <tbody id="incTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-exp" style="display:none;">
+        <div class="card">
+            <div class="card-title">Add Expense (Schedule F Part II)</div>
+            <form id="expForm">
+                <div class="form-grid">
+                    <div class="field"><label>Date</label><input type="date" id="e-date" required></div>
+                    <div class="field">
+                        <label>Category</label>
+                        <select id="e-cat">
+                            <option>Chemicals (Line 11)</option>
+                            <option>Fertilizers/Lime (Line 17)</option>
+                            <option>Gas/Fuel/Oil (Line 19)</option>
+                            <option>Insurance (Line 20)</option>
+                            <option>Interest - Mortgage (Line 21a)</option>
+                            <option>Rent - Land/Animals (Line 24a)</option>
+                            <option>Repairs/Maintenance (Line 25)</option>
+                            <option>Seeds/Plants (Line 26)</option>
+                            <option>Supplies (Line 28)</option>
+                            <option>Utilities (Line 30)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Vendor</label><input type="text" id="e-ven" required></div>
+                    <div class="field"><label>Amount ($)</label><input type="number" id="e-amt" step="0.01" required></div>
+                </div>
+                <button type="submit" class="btn btn-amber">Record Expense</button>
+            </form>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Date</th><th>Category</th><th>Vendor</th><th>Amount</th><th></th></tr></thead>
+                <tbody id="expTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-fsa" style="display:none;">
+        <div class="card">
+            <div class="card-title">2026 Critical Dates</div>
+            <div class="alert alert-warn"><strong>FSA Acreage Reporting:</strong> Check with your local office for your specific crop deadlines (typically July 15 for spring crops).</div>
+            <div class="alert alert-warn"><strong>Crop Insurance:</strong> Sales closing dates for 2026 spring crops is March 15.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let store = JSON.parse(localStorage.getItem('farmData2026')) || { inc: [], exp: [] };
+
+    function showTab(id, btn) {
+        document.querySelectorAll('.wrap > div').forEach(d => d.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + id).style.display = 'block';
+        btn.classList.add('active');
+        render();
+    }
+
+    document.getElementById('incForm').onsubmit = (e) => {
+        e.preventDefault();
+        store.inc.push({
+            id: Date.now(),
+            date: document.getElementById('i-date').value,
+            cat: document.getElementById('i-cat').value,
+            src: document.getElementById('i-src').value,
+            amt: parseFloat(document.getElementById('i-amt').value)
+        });
+        save(); e.target.reset();
+    };
+
+    document.getElementById('expForm').onsubmit = (e) => {
+        e.preventDefault();
+        store.exp.push({
+            id: Date.now(),
+            date: document.getElementById('e-date').value,
+            cat: document.getElementById('e-cat').value,
+            ven: document.getElementById('e-ven').value,
+            amt: parseFloat(document.getElementById('e-amt').value)
+        });
+        save(); e.target.reset();
+    };
+
+    function del(type, id) {
+        store[type] = store[type].filter(x => x.id !== id);
+        save();
+    }
+
+    function save() {
+        localStorage.setItem('farmData2026', JSON.stringify(store));
+        render();
+    }
+
+    function render() {
+        const iTable = document.getElementById('incTable');
+        const eTable = document.getElementById('expTable');
+
+        iTable.innerHTML = store.inc.map(i => `
+            <tr><td>${i.date}</td><td>${i.cat}</td><td>${i.src}</td><td>$${i.amt.toLocaleString()}</td>
+            <td class="no-print"><button onclick="del('inc', ${i.id})" style="color:var(--red); border:none; background:none; cursor:pointer;">✕</button></td></tr>
+        `).reverse().join('');
+
+        eTable.innerHTML = store.exp.map(e => `
+            <tr><td>${e.date}</td><td>${e.cat}</td><td>${e.ven}</td><td>$${e.amt.toLocaleString()}</td>
+            <td class="no-print"><button onclick="del('exp', ${e.id})" style="color:var(--red); border:none; background:none; cursor:pointer;">✕</button></td></tr>
+        `).reverse().join('');
+
+        const totalInc = store.inc.reduce((s, x) => s + x.amt, 0);
+        const totalExp = store.exp.reduce((s, x) => s + x.amt, 0);
+
+        document.getElementById('d-total-inc').innerText = '$' + totalInc.toLocaleString(undefined, {minimumFractionDigits:2});
+        document.getElementById('d-total-exp').innerText = '$' + totalExp.toLocaleString(undefined, {minimumFractionDigits:2});
+        document.getElementById('d-net').innerText = '$' + (totalInc - totalExp).toLocaleString(undefined, {minimumFractionDigits:2});
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(store));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "farm_data_2026.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    render();
+</script>
+</body>
+</html>
